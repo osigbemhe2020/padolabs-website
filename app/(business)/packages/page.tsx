@@ -1,12 +1,13 @@
-"use client";
-
 import Link from "next/link";
 import styled from "styled-components";
-import { Check, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, ArrowUpRight } from "lucide-react";
 
 import { brandingPackages, packages, addOns } from "@/data/services";
 
 export default function Packages() {
+  const webPackages = packages.filter((item) => item.service !== "brand-identity");
+  const designPackages = brandingPackages;
+
   return (
     <main>
       <Hero>
@@ -38,47 +39,67 @@ export default function Packages() {
           </Description>
         </SectionHeading>
 
-        <PackageGrid>
-          {[...packages.filter((item) => item.service !== "brand-identity"), ...brandingPackages].map((item) => (
-            <PackageCard key={item.id} $popular={item.popular}>
-              <PackageCategory>
-                {item.service === "brand-identity"
-                  ? "DESIGN & BRANDING"
-                  : "WEB & DIGITAL PRODUCTS"}
-              </PackageCategory>
-              {item.popular && <PopularTag>Popular choice</PopularTag>}
+        <Container>
+          <CategoryGroup>
+            <CategoryEyebrow>WEB & DIGITAL PRODUCTS</CategoryEyebrow>
+            <CategoryHeading>Websites, web apps & e-commerce</CategoryHeading>
+            <PackageGrid>
+              {webPackages.map((item) => (
+                <PackageCard key={item.id} $popular={item.popular}>
+                  {item.popular && <PopularTag>Popular choice</PopularTag>}
 
-              <PackageName>{item.name}</PackageName>
-              <PackageDescription>{item.description}</PackageDescription>
+                  <PackageName>{item.name}</PackageName>
+                  <PackageDescription>{item.description}</PackageDescription>
 
-              <Price>{item.priceLabel}</Price>
-              <Timeline>Estimated delivery: {item.timeline}</Timeline>
+                  <Highlights>
+                    {item.features.slice(0, 3).join(" · ")}
+                  </Highlights>
 
-              <FeatureList>
-                {item.features.map((feature) => (
-                  <Feature key={feature}>
-                    <Check size={16} />
-                    <span>{feature}</span>
-                  </Feature>
-                ))}
-              </FeatureList>
+                  <PriceSection>
+                    <Price $accent={!/^from/i.test(item.priceLabel)}>
+                      {item.priceLabel}
+                    </Price>
+                    <Timeline>Delivery: {item.timeline}</Timeline>
+                  </PriceSection>
 
-              {"bestFor" in item && typeof item.bestFor === "string" && (
-                <BestFor>
-                  <strong>Best for</strong>
-                  <span>{item.bestFor}</span>
-                </BestFor>
-              )}
+                  <PackageLink href={`/packages/${item.id}`}>
+                    View package <ArrowUpRight size={16} />
+                  </PackageLink>
+                </PackageCard>
+              ))}
+            </PackageGrid>
+          </CategoryGroup>
 
-              <PackageLink href={`/booking?service=${item.service}&package=${item.id}`}>
-                {"buttonLabel" in item && typeof item.buttonLabel === "string"
-                  ? item.buttonLabel
-                  : "Choose this package"}{" "}
-                <ArrowRight size={16} />
-              </PackageLink>
-            </PackageCard>
-          ))}
-        </PackageGrid>
+          <CategoryGroup>
+            <CategoryEyebrow>DESIGN & BRANDING</CategoryEyebrow>
+            <CategoryHeading>Brand packages</CategoryHeading>
+            <PackageGrid>
+              {designPackages.map((item) => (
+                <PackageCard key={item.id} $popular={item.popular}>
+                  {item.popular && <PopularTag>Popular choice</PopularTag>}
+
+                  <PackageName>{item.name}</PackageName>
+                  <PackageDescription>{item.description}</PackageDescription>
+
+                  <Highlights>
+                    {item.features.slice(0, 3).join(" · ")}
+                  </Highlights>
+
+                  <PriceSection>
+                    <Price $accent={!/^from/i.test(item.priceLabel)}>
+                      {item.priceLabel}
+                    </Price>
+                    <Timeline>Delivery: {item.timeline}</Timeline>
+                  </PriceSection>
+
+                  <PackageLink href={`/packages/${item.id}`}>
+                    View package <ArrowUpRight size={16} />
+                  </PackageLink>
+                </PackageCard>
+              ))}
+            </PackageGrid>
+          </CategoryGroup>
+        </Container>
 
         <Note>
           Final pricing and delivery dates are confirmed after reviewing your
@@ -135,25 +156,8 @@ export default function Packages() {
   );
 }
 
-const PackageCategory = styled.span`
-  margin-bottom: 0.75rem;
-  color: #773bdb;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-`;
-
-const BestFor = styled.div`
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 1rem;
-  color: #6e6e78;
-  font-size: 0.75rem;
-  line-height: 1.5;
-`;
-
 const Hero = styled.section`
-  padding: 3rem 1.5rem ;
+  padding: 3rem 1.5rem;
   text-align: center;
   background: var(--sf-lavender, #f8fafc);
 `;
@@ -249,13 +253,45 @@ const Description = styled.p`
   line-height: 1.7;
 `;
 
+const Container = styled.div`
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+`;
+
+const CategoryGroup = styled.div`
+  margin-bottom: 64px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+`;
+
+const CategoryEyebrow = styled.p`
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #773BDB;
+  margin: 0 0 8px;
+`;
+
+const CategoryHeading = styled.h3`
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #111114;
+  margin: 0 0 24px;
+`;
+
 const PackageGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  max-width: 1250px;
-  margin: auto;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
   align-items: stretch;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
@@ -264,94 +300,109 @@ const PackageGrid = styled.div`
 
 const PackageCard = styled.article<{ $popular?: boolean }>`
   position: relative;
-  padding: 2rem;
-  border-radius: 1.25rem;
-  border: 1px solid
-    ${(p) => (p.$popular ? "var(--sf-primary, #667eea)" : "var(--sf-border, #e5e7eb)")};
-  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid ${(p) => (p.$popular ? "#773BDB" : "#DEDAE6")};
+  background: #FFFFFF;
   box-shadow: ${(p) =>
-    p.$popular ? "0 12px 35px rgba(119,59,219,.12)" : "0 4px 20px rgba(0,0,0,.035)"};
+    p.$popular ? "0 12px 35px rgba(119,59,219,.12)" : "none"};
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  min-height: 256px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border-color: #773BDB;
+    box-shadow: 0 4px 20px rgba(119, 59, 219, 0.08);
+  }
+
+  &:focus-within {
+    outline: 2px solid #773BDB;
+    outline-offset: 2px;
+  }
 `;
 
 const PopularTag = styled.span`
   align-self: flex-start;
-  background: rgba(102, 126, 234, 0.1);
-  color: var(--sf-primary, #667eea);
+  background: #EDE7F8;
+  color: #773BDB;
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
   font-size: 0.75rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 `;
 
 const PackageName = styled.h3`
-  font-size: 1.3rem;
-  color: var(--sf-ink, #111827);
-  margin: 0 0 0.6rem;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #111114;
+  margin: 0 0 0.5rem;
 `;
 
 const PackageDescription = styled.p`
-  color: var(--sf-muted, #6b7280);
-  line-height: 1.6;
-  min-height: 75px;
-  font-size: 0.9rem;
+  color: #62616D;
+  line-height: 22px;
+  font-size: 14px;
+  margin: 0 0 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 `;
 
-const Price = styled.p`
-  color: var(--sf-ink, #111827);
-  font-size: 1.8rem;
-  font-weight: 800;
-  margin: 1rem 0 0.3rem;
+const Highlights = styled.p`
+  color: #62616D;
+  font-size: 13px;
+  line-height: 20px;
+  margin: 0 0 1.5rem;
 `;
 
-const Timeline = styled.p`
-  color: var(--sf-muted, #6b7280);
-  font-size: 0.8rem;
+const PriceSection = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const FeatureList = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
+const Price = styled.p<{ $accent?: boolean }>`
+  color: ${(p) => (p.$accent ? "#773BDB" : "#111114")};
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
 `;
 
-const Feature = styled.li`
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  color: var(--sf-body, #4b5563);
-  font-size: 0.875rem;
-  line-height: 1.5;
-
-  svg {
-    color: var(--sf-primary, #667eea);
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
+const Timeline = styled.p`
+  color: #62616D;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  margin: 0;
 `;
 
 const PackageLink = styled(Link)`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.5rem;
-  margin-top: auto;
-  padding: 0.9rem 1rem;
-  border-radius: 0.7rem;
-  color: var(--sf-primary, #667eea);
-  border: 1px solid rgba(119, 59, 219, 0.35);
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  color: #773BDB;
+  border: 1px solid #773BDB;
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transition: background-color 0.2s;
 
   &:hover {
-    background: var(--sf-primary-soft, rgba(102, 126, 234, 0.07));
+    background-color: #EDE7F8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #773BDB;
+    outline-offset: 2px;
   }
 `;
 

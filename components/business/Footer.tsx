@@ -4,7 +4,7 @@ import { ArrowUpRightIcon } from "./icons";
 
 const footerLinks = [
   { label: "Services", href: "#services" },
-  { label: "Our Work", href: "#work" },
+  { label: "Our Work", href: "/works" },
   { label: "Process", href: "#process" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
@@ -15,7 +15,7 @@ const FooterWrapper = styled.footer`
   padding: 64px 0 32px;
 
   @media (max-width: 768px) {
-    padding: 48px 0 24px;
+    display: none;
   }
 `;
 
